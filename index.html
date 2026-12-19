@@ -339,11 +339,35 @@
           />
         </div>
 
-        <!-- Circular SVG Progress Ring -->
-        <div class="flex flex-col items-center justify-center mb-5">
+        <!-- Timer Style Switcher -->
+        <div class="flex flex-col items-center gap-2.5 mb-4">
+          <div class="inline-flex items-center gap-1 p-1 bg-[#E6DDD0] rounded-xl" role="group" aria-label="Timer style">
+            <button type="button" data-timer-style="ring" class="timer-style-btn px-3 py-1 rounded-lg text-xs font-semibold bg-[#FFFDF9] text-[#2D2118] shadow-sm transition cursor-pointer">
+              ⭕ Sage Ring
+            </button>
+            <button type="button" data-timer-style="color" class="timer-style-btn px-3 py-1 rounded-lg text-xs font-medium text-[#5C4E42] hover:text-[#2D2118] transition cursor-pointer">
+              🥧 Visual Dial
+            </button>
+            <button type="button" data-timer-style="digital" class="timer-style-btn px-3 py-1 rounded-lg text-xs font-medium text-[#5C4E42] hover:text-[#2D2118] transition cursor-pointer">
+              🔢 Digital
+            </button>
+          </div>
+
+          <!-- Color Timer Swatches (visible in Color Timer mode) -->
+          <div id="colorTimerSwatches" class="hidden flex items-center gap-2">
+            <span class="text-[11px] font-medium text-[#6B5E53]">Ring color:</span>
+            <button type="button" data-ring-color="#8B5CF6" title="Lavender" aria-label="Lavender ring" class="ring-color-btn w-5 h-5 rounded-full border-2 border-[#2D2118] cursor-pointer" style="background-color:#8B5CF6;"></button>
+            <button type="button" data-ring-color="#E3A857" title="Honey" aria-label="Honey ring" class="ring-color-btn w-5 h-5 rounded-full border-2 border-white cursor-pointer" style="background-color:#E3A857;"></button>
+            <button type="button" data-ring-color="#C97B59" title="Terracotta" aria-label="Terracotta ring" class="ring-color-btn w-5 h-5 rounded-full border-2 border-white cursor-pointer" style="background-color:#C97B59;"></button>
+            <button type="button" data-ring-color="#38BDF8" title="Sky" aria-label="Sky ring" class="ring-color-btn w-5 h-5 rounded-full border-2 border-white cursor-pointer" style="background-color:#38BDF8;"></button>
+          </div>
+        </div>
+
+        <!-- Circular SVG Progress Ring (Sage Ring & Color Timer modes) -->
+        <div id="ringTimerContainer" class="flex flex-col items-center justify-center mb-5">
           <div class="relative w-52 h-52 flex items-center justify-center">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="86" fill="#F7F3EC" stroke="#E6DDD0" stroke-width="12" />
+              <circle id="timerRingBg" cx="100" cy="100" r="86" fill="#F7F3EC" stroke="#E6DDD0" stroke-width="14" />
               <circle
                 id="timerRingCircle"
                 cx="100"
@@ -351,7 +375,7 @@
                 r="86"
                 fill="none"
                 stroke="#5F7B73"
-                stroke-width="12"
+                stroke-width="14"
                 stroke-linecap="round"
                 stroke-dasharray="540.35"
                 stroke-dashoffset="0"
@@ -367,6 +391,40 @@
                 Ready when you are
               </p>
             </div>
+          </div>
+        </div>
+
+        <!-- Visual Pie-Wedge Dial Timer (Time-Timer style) -->
+        <div id="dialTimerContainer" class="hidden flex flex-col items-center justify-center mb-5">
+          <div class="relative w-60 h-60 flex items-center justify-center">
+            <svg id="visualDialSvg" class="w-full h-full drop-shadow-sm" viewBox="0 0 220 220">
+              <!-- Outer bezel -->
+              <circle cx="110" cy="110" r="104" fill="#9BB5AC" stroke="#5F7B73" stroke-width="3" />
+              <!-- Clock face -->
+              <circle cx="110" cy="110" r="90" fill="#FFFDF9" stroke="#DFD5C5" stroke-width="2" />
+              <!-- Shrinking colored pie wedge -->
+              <path id="dialWedgePath" d="" fill="#5F7B73" opacity="0.88" />
+              <!-- Tick marks & numbers injected by JS -->
+              <g id="dialTicksGroup"></g>
+              <!-- Center twist knob -->
+              <circle cx="110" cy="110" r="20" fill="#E3EDE9" stroke="#5F7B73" stroke-width="2.5" />
+              <circle cx="110" cy="110" r="11" fill="#FFFDF9" stroke="#9BB5AC" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div class="mt-2 text-center">
+            <span id="dialTimeReadout" class="text-2xl font-bold text-[#2D2118] tabular-nums">05:00</span>
+            <p id="dialTaskLabel" class="text-xs font-medium text-[#6B5E53] truncate max-w-[220px]">Ready when you are</p>
+          </div>
+        </div>
+
+        <!-- Pure Digital Timer View (Digital mode) -->
+        <div id="digitalTimerContainer" class="hidden bg-[#F7F3EC] rounded-2xl border border-[#DFD5C5] p-6 text-center mb-5">
+          <p id="digitalTaskLabel" class="text-xs font-semibold text-[#6B5E53] mb-1 truncate">Ready when you are</p>
+          <div id="digitalTimerDisplay" class="text-5xl sm:text-6xl font-bold tracking-tight text-[#2D2118] tabular-nums">
+            05:00
+          </div>
+          <div class="w-full h-2.5 bg-[#DFD5C5] rounded-full overflow-hidden mt-4">
+            <div id="digitalProgressBar" class="h-full bg-[#5F7B73] rounded-full transition-all duration-300" style="width: 100%;"></div>
           </div>
         </div>
 
@@ -1239,8 +1297,129 @@
     const focusTaskInput = document.getElementById('focusTaskInput');
     const focusTaskLabel = document.getElementById('focusTaskLabel');
 
+    const digitalTaskLabel = document.getElementById('digitalTaskLabel');
+    const digitalTimerDisplay = document.getElementById('digitalTimerDisplay');
+    const digitalProgressBar = document.getElementById('digitalProgressBar');
+    const ringTimerContainer = document.getElementById('ringTimerContainer');
+    const dialTimerContainer = document.getElementById('dialTimerContainer');
+    const digitalTimerContainer = document.getElementById('digitalTimerContainer');
+    const dialWedgePath = document.getElementById('dialWedgePath');
+    const dialTicksGroup = document.getElementById('dialTicksGroup');
+    const dialTimeReadout = document.getElementById('dialTimeReadout');
+    const dialTaskLabel = document.getElementById('dialTaskLabel');
+
+    // Build 60-minute clock ticks & numbers (0, 5, 10... 55)
+    (function buildDialFace() {
+      const cx = 110, cy = 110;
+      let svgParts = [];
+      for (let m = 0; m < 60; m++) {
+        const angle = (m * 6 - 90) * Math.PI / 180;
+        const isFive = m % 5 === 0;
+        const r1 = isFive ? 80 : 84;
+        const r2 = 89;
+        const x1 = cx + Math.cos(angle) * r1;
+        const y1 = cy + Math.sin(angle) * r1;
+        const x2 = cx + Math.cos(angle) * r2;
+        const y2 = cy + Math.sin(angle) * r2;
+        svgParts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isFive ? '#2D2118' : '#96887B'}" stroke-width="${isFive ? '2' : '1'}" />`);
+
+        if (isFive) {
+          const nr = 68;
+          const nx = cx + Math.cos(angle) * nr;
+          const ny = cy + Math.sin(angle) * nr;
+          const isQuarter = m % 15 === 0;
+          if (isQuarter) {
+            const pillColors = { 0: '#5F7B73', 15: '#A8552E', 30: '#E3A857', 45: '#7A9A7E' };
+            svgParts.push(`<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="9.5" fill="${pillColors[m]}" />`);
+            svgParts.push(`<text x="${nx.toFixed(1)}" y="${(ny + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#FFFDF9">${m}</text>`);
+          } else {
+            svgParts.push(`<text x="${nx.toFixed(1)}" y="${(ny + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#4A3525">${m}</text>`);
+          }
+        }
+      }
+      dialTicksGroup.innerHTML = svgParts.join('');
+    })();
+
+    function updateDialWedge(sec, color) {
+      dialWedgePath.setAttribute('fill', color);
+      const mins = Math.min(60, Math.max(0, sec / 60));
+      if (mins <= 0) {
+        dialWedgePath.setAttribute('d', '');
+        return;
+      }
+      if (mins >= 60) {
+        dialWedgePath.setAttribute('d', 'M 110 110 m -88, 0 a 88,88 0 1,0 176,0 a 88,88 0 1,0 -176,0');
+        return;
+      }
+      const cx = 110, cy = 110, r = 88;
+      const startAngle = -90 * Math.PI / 180;
+      const endAngle = (mins * 6 - 90) * Math.PI / 180;
+      const x1 = cx + r * Math.cos(startAngle);
+      const y1 = cy + r * Math.sin(startAngle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+      const largeArc = mins > 30 ? 1 : 0;
+      dialWedgePath.setAttribute('d', `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+    }
+    const colorTimerSwatches = document.getElementById('colorTimerSwatches');
+    const timerRingBg = document.getElementById('timerRingBg');
+    const timerStyleBtns = document.querySelectorAll('.timer-style-btn');
+    const ringColorBtns = document.querySelectorAll('.ring-color-btn');
+
+    const TIMER_STYLE_KEY = 'mindpocket_timer_style_v1';
+    let timerStyleState = { style: 'ring', color: '#8B5CF6' };
+    try {
+      const savedStyle = localStorage.getItem(TIMER_STYLE_KEY);
+      if (savedStyle) timerStyleState = JSON.parse(savedStyle);
+    } catch (e) {}
+
+    function applyTimerStyle() {
+      const { style, color } = timerStyleState;
+      timerStyleBtns.forEach((b) => {
+        const active = b.dataset.timerStyle === style;
+        b.className = active
+          ? 'timer-style-btn px-3 py-1 rounded-lg text-xs font-semibold bg-[#FFFDF9] text-[#2D2118] shadow-sm transition cursor-pointer'
+          : 'timer-style-btn px-3 py-1 rounded-lg text-xs font-medium text-[#5C4E42] hover:text-[#2D2118] transition cursor-pointer';
+      });
+
+      ringTimerContainer.classList.toggle('hidden', style !== 'ring');
+      dialTimerContainer.classList.toggle('hidden', style !== 'color');
+      digitalTimerContainer.classList.toggle('hidden', style !== 'digital');
+      colorTimerSwatches.classList.toggle('hidden', style !== 'color');
+
+      timerRingCircle.setAttribute('stroke', '#5F7B73');
+      timerRingBg.setAttribute('fill', '#F7F3EC');
+      updateDialWedge(remainingSeconds, color);
+
+      ringColorBtns.forEach((b) => {
+        const selected = b.dataset.ringColor.toLowerCase() === color.toLowerCase();
+        b.className = selected
+          ? 'ring-color-btn w-5 h-5 rounded-full border-2 border-[#2D2118] scale-110 cursor-pointer'
+          : 'ring-color-btn w-5 h-5 rounded-full border-2 border-white hover:scale-105 cursor-pointer';
+      });
+    }
+
+    timerStyleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        timerStyleState.style = btn.dataset.timerStyle;
+        try { localStorage.setItem(TIMER_STYLE_KEY, JSON.stringify(timerStyleState)); } catch (e) {}
+        applyTimerStyle();
+      });
+    });
+
+    ringColorBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        timerStyleState.color = btn.dataset.ringColor;
+        try { localStorage.setItem(TIMER_STYLE_KEY, JSON.stringify(timerStyleState)); } catch (e) {}
+        applyTimerStyle();
+      });
+    });
+
     focusTaskInput.addEventListener('input', () => {
-      focusTaskLabel.textContent = focusTaskInput.value.trim() || 'Ready when you are';
+      const txt = focusTaskInput.value.trim() || 'Ready when you are';
+      focusTaskLabel.textContent = txt;
+      digitalTaskLabel.textContent = txt;
+      dialTaskLabel.textContent = txt;
     });
 
     function formatMMSS(sec) {
@@ -1252,8 +1431,12 @@
     function updateTimerUI() {
       const formatted = formatMMSS(remainingSeconds);
       timerDisplay.textContent = formatted;
+      digitalTimerDisplay.textContent = formatted;
+      dialTimeReadout.textContent = formatted;
       const ratio = totalSeconds > 0 ? Math.max(0, remainingSeconds / totalSeconds) : 0;
       timerRingCircle.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+      digitalProgressBar.style.width = `${(ratio * 100).toFixed(1)}%`;
+      updateDialWedge(remainingSeconds, timerStyleState.color);
 
       if (timerRunning) {
         startPauseTimerBtn.textContent = 'Pause';
@@ -1278,7 +1461,8 @@
           ? 'preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E3EDE9] text-[#3F5952] border border-[#9BB5AC] transition cursor-pointer'
           : 'preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FFFDF9] text-[#5C4E42] border border-[#DFD5C5] hover:bg-[#F7F3EC] transition cursor-pointer';
       });
-      updateTimerUI();
+      applyTimerStyle();
+    updateTimerUI();
     }
 
     presetBtns.forEach((btn) => {

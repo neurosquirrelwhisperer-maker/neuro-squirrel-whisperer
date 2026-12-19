@@ -1,4 +1,4 @@
-const CACHE_NAME = 'squirrel-squad-v2';
+const CACHE_NAME = 'squirrel-squad-v3';
 const ASSETS = [
   './',
   './index.html',
