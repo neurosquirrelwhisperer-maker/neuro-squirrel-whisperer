@@ -1,21 +1,67 @@
 {
+  "id": "/neuro-squirrel-whisperer/",
   "name": "Neuro Squirrel Whisperer",
   "short_name": "SquirrelSquad",
   "description": "Catching chaos, whispering order \u2014 ADHD-friendly Today planner, Visual Dial & Focus Ring timers, Acorn Nest, Screenshot Stash, and Mindful Coloring.",
-  "start_url": "./index.html",
+  "start_url": "/neuro-squirrel-whisperer/index.html",
+  "scope": "/neuro-squirrel-whisperer/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "utilities"
+  ],
   "background_color": "#F4EFE6",
   "theme_color": "#5F7B73",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Neuro Squirrel Whisperer mobile view with Pocket View and Visual Dial timer"
+    },
+    {
+      "src": "screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Neuro Squirrel Whisperer overview of Today, Timers, Screenshots, and Coloring"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Notes & Today",
+      "short_name": "Today",
+      "url": "/neuro-squirrel-whisperer/index.html"
     }
   ]
 }
